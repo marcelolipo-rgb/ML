@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ML · Equity Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#141416;--bg2:#1a1c1a;--green:#3a7446;--gg:rgba(58,116,70,.12);--silver:#b8beba;--grey:#888e8a;--gl:#a8b2aa;--white:#f0f2f0;--hair:#252725;--red:#8b2e2e}
+html,body{background:var(--bg);min-height:100%}
+body{font-family:'Montserrat',sans-serif;font-weight:300;font-size:12px;color:var(--gl);line-height:1.6}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--hair)}
+.hdr{position:sticky;top:0;z-index:200;background:rgba(20,20,22,.97);backdrop-filter:blur(16px);border-bottom:.5px solid var(--green);height:64px;padding:0 36px;display:flex;align-items:center;justify-content:space-between}
+.hbrand{display:flex;align-items:center;gap:16px}
+.logo{height:44px;width:auto}
+.hdiv{width:.5px;height:28px;background:var(--hair)}
+.hlbl{font-size:7.5px;font-weight:600;color:var(--green);letter-spacing:.36em;text-transform:uppercase}
+.hr{display:flex;align-items:center;gap:14px}
+.htime{font-size:8px;color:var(--grey)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--grey)}
+.dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.rbtn{display:flex;align-items:center;gap:5px;padding:5px 14px;border:.5px solid var(--hair);background:transparent;color:var(--grey);cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;transition:all .2s}
+.rbtn:hover,.rbtn.on{border-color:var(--green);color:var(--green)}
+.rbtn.on .ico{display:inline-block;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.prog{position:fixed;top:64px;left:0;right:0;height:2px;background:var(--hair);z-index:199}
+.pf{height:100%;background:var(--green);width:0;transition:width .4s}
+.fbar{background:var(--bg2);border-bottom:.3px solid var(--hair);padding:8px 36px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flbl{font-size:7.5px;font-weight:600;color:var(--grey);letter-spacing:.18em;text-transform:uppercase}
+.fc{padding:3px 10px;border:.5px solid var(--hair);background:transparent;color:var(--grey);cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;font-size:7.5px;letter-spacing:.12em;text-transform:uppercase;transition:all .18s}
+.fc.on{border-color:var(--green);color:var(--green);background:var(--gg)}
+.fcnt{margin-left:auto;font-size:7.5px;color:var(--grey)}
+.ibar{padding:6px 36px;background:rgba(58,116,70,.05);border-bottom:.3px solid rgba(58,116,70,.18);font-size:8px;color:var(--grey)}
+.ibar b{color:var(--green);font-weight:600}
+.main{padding:24px 36px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(500px,1fr));gap:2px}
+.card{background:var(--bg);border:.3px solid var(--hair);position:relative;overflow:hidden;transition:border-color .25s;display:none}
+.card.vis{display:block}
+.card:hover{border-color:rgba(58,116,70,.35)}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 0% 0%,rgba(0,0,0,.65) 0%,transparent 35%),radial-gradient(ellipse at 100% 0%,rgba(0,0,0,.65) 0%,transparent 35%),radial-gradient(ellipse at 100% 100%,rgba(0,0,0,.55) 0%,transparent 33%),radial-gradient(ellipse at 0% 100%,rgba(0,0,0,.55) 0%,transparent 33%)}
+.ci{padding:22px 26px;position:relative;z-index:1}
+.ctop{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:3px}
+.eyebrow{font-size:7.5px;font-weight:600;color:var(--green);letter-spacing:.28em;text-transform:uppercase}
+.betap{display:inline-flex;align-items:center;padding:2px 8px;border:.5px solid var(--green);background:var(--gg);color:var(--green);font-weight:600;font-size:8.5px}
+.cticker{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:34px;color:var(--white);line-height:1}
+.cname{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:13px;color:var(--grey);font-style:italic;margin-top:2px}
+.prow{display:flex;align-items:center;gap:12px;margin:12px 0 18px}
+.cprice{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:28px;color:var(--white);line-height:1}
+.cchg{font-size:10px;font-weight:600;margin-top:2px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.badge{display:inline-block;padding:3px 9px;font-weight:600;font-size:7.5px;letter-spacing:.16em;text-transform:uppercase}
+.b-buy{background:var(--green);color:#fff}.b-hold{border:.5px solid var(--grey);color:var(--grey)}.b-sell{background:var(--red);color:#fff}.b-nd{border:.5px solid var(--hair);color:var(--hair)}
+.slbl{font-size:7.5px;font-weight:600;color:var(--grey);letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.slbl::after{content:'';flex:1;height:.3px;background:var(--hair)}
+.vg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--hair);border:.3px solid var(--hair);margin-bottom:18px}
+.vc{background:var(--bg);padding:13px 14px}
+.vl{font-size:6.5px;font-weight:600;color:var(--grey);letter-spacing:.18em;text-transform:uppercase;margin-bottom:5px}
+.vp{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:21px;color:var(--white);line-height:1;margin-bottom:3px}
+.vm{font-size:9.5px;font-weight:600}
+.vpos{color:var(--green)}.vneu{color:var(--grey)}.vneg{color:var(--red)}
+.vsub{font-size:7px;color:var(--hair);margin-top:2px}
+.fv-in{background:transparent;border:none;border-bottom:.5px dashed rgba(58,116,70,.4);color:var(--white);font-family:'Cormorant Garamond',serif;font-weight:700;font-size:21px;line-height:1;width:100%;outline:none;padding:0;cursor:pointer;transition:border-color .2s}
+.fv-in:focus{border-bottom-color:var(--green)}
+.fv-hint{font-size:6px;color:rgba(58,116,70,.45);margin-top:2px}
+.pt{width:100%;border-collapse:collapse;margin-bottom:18px}
+.pt th{font-size:6.5px;font-weight:600;color:var(--grey);letter-spacing:.18em;text-transform:uppercase;padding:5px 9px;border-bottom:.3px solid var(--hair);text-align:left}
+.pt td{font-size:10px;padding:6px 9px;border-bottom:.3px solid rgba(37,39,37,.5)}
+.pt tr:last-child td{border-bottom:none}
+.pt tr:nth-child(even) td{background:rgba(26,28,26,.5)}
+.ptk{font-weight:600;color:var(--silver)}
+.ckl{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.cki{display:flex;align-items:center;gap:6px;padding:5px 7px;background:rgba(26,28,26,.45);border:.3px solid var(--hair)}
+.ico{width:14px;height:14px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700}
+.cp{background:var(--green);color:#fff}.cf{background:var(--red);color:#fff}.cn{background:var(--hair);color:var(--grey)}
+.cktxt{font-size:6.5px;font-weight:600;color:var(--gl);letter-spacing:.07em;text-transform:uppercase;line-height:1.2}
+.sk{background:linear-gradient(90deg,var(--bg2) 25%,rgba(40,42,40,.7) 50%,var(--bg2) 75%);background-size:200% 100%;animation:shim 1.5s infinite;border-radius:1px}
+@keyframes shim{to{background-position:-200% 0}}
+.ftr{border-top:.3px solid var(--hair);padding:12px 36px;display:flex;justify-content:space-between;align-items:center}
+.fl{font-size:6px;font-weight:600;color:var(--grey);letter-spacing:.18em;text-transform:uppercase}
+.fd{width:5px;height:5px;border-radius:50%;background:var(--green)}
+.fr{font-size:6px;color:var(--grey)}
+@media(max-width:600px){.hdr,.fbar,.ibar,.main,.ftr{padding-left:14px;padding-right:14px}.grid{grid-template-columns:1fr}.vg{grid-template-columns:1fr}.ckl{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="prog"><div class="pf" id="PF"></div></div>
+<header class="hdr">
+  <div class="hbrand">
+    <img class="logo" src="data:image/png;base64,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" alt="ML">
+    <div class="hdiv"></div>
+    <div class="hlbl">Equity Dashboard</div>
+  </div>
+  <div class="hr">
+    <div class="dot" id="DOT"></div>
+    <div class="htime" id="UTIME">Cargando...</div>
+    <button class="rbtn" id="RBTN" onclick="refresh()"><span class="ico">↻</span><span>ACTUALIZAR</span></button>
+  </div>
+</header>
+<div class="fbar">
+  <span class="flbl">FILTRAR</span>
+  <button class="fc on" data-f="all" onclick="filt(this)">TODOS</button>
+  <button class="fc" data-f="buy" onclick="filt(this)">COMPRAR</button>
+  <button class="fc" data-f="hold" onclick="filt(this)">MANTENER</button>
+  <button class="fc" data-f="sell" onclick="filt(this)">VENDER</button>
+  <span class="fcnt" id="FCNT"></span>
+</div>
+<div class="ibar"><b>✎ Fair Value DCF editable</b> — hacé click en el campo DCF de cada card · Se guarda en el browser</div>
+<main class="main"><div class="grid" id="GRID"></div></main>
+<footer class="ftr">
+  <div class="fl">ML · Equity Dashboard · CNV Argentina</div>
+  <div class="fd"></div>
+  <div class="fr">Datos informativos · No constituye asesoramiento financiero regulado · Fuente: Financial Modeling Prep</div>
+</footer>
+<script>
+const TICKERS=["NVO", "GLOB", "MELI", "LULU", "ADBE", "V", "NU", "SPOT", "MA", "UNH", "XP", "NKE", "META", "SAN", "GOOG", "VIST", "BRK-B", "CPRT", "PPG", "MSFT", "INFY", "DIS", "PAM", "TSLA", "AXP", "OXY", "PYPL", "PEP", "GPRK", "PAGS", "KO", "AMZN", "UGP", "COST", "AAPL", "NVDA", "JNJ", "MCD", "AVGO", "CAT", "LLY", "AMD", "POOL", "GT", "WMT", "VZ", "TSM", "BABA"];
+const PEERS={"NVO": ["LLY", "AZN"], "GLOB": ["ACN", "INFY"], "MELI": ["AMZN", "NU"], "LULU": ["NKE", "UAA"], "ADBE": ["CRM", "MSFT"], "V": ["MA", "AXP"], "NU": ["PAGS", "XP"], "SPOT": ["NFLX", "AAPL"], "MA": ["V", "AXP"], "UNH": ["CVS", "CI"], "XP": ["NU", "PAGS"], "NKE": ["LULU", "UAA"], "META": ["GOOG", "SNAP"], "SAN": ["BBVA", "ITUB"], "GOOG": ["META", "MSFT"], "VIST": ["YPF", "PBR"], "BRK-B": ["BAC", "JPM"], "CPRT": ["KAR", "WSC"], "PPG": ["SHW", "RPM"], "MSFT": ["GOOG", "AAPL"], "INFY": ["GLOB", "WIT"], "DIS": ["CMCSA", "NFLX"], "PAM": ["VIST", "TGS"], "TSLA": ["GM", "RIVN"], "AXP": ["V", "MA"], "OXY": ["CVX", "COP"], "PYPL": ["V", "SQ"], "PEP": ["KO", "MDLZ"], "GPRK": ["NEM", "GOLD"], "PAGS": ["NU", "SQ"], "KO": ["PEP", "PM"], "AMZN": ["MSFT", "BABA"], "UGP": ["PBR", "CVX"], "COST": ["WMT", "TGT"], "AAPL": ["MSFT", "META"], "NVDA": ["AMD", "AVGO"], "JNJ": ["ABT", "MDT"], "MCD": ["CMG", "YUM"], "AVGO": ["NVDA", "QCOM"], "CAT": ["DE", "ETN"], "LLY": ["NVO", "ABBV"], "AMD": ["NVDA", "INTC"], "POOL": ["SWK", "TREX"], "GT": ["F", "MGA"], "WMT": ["COST", "TGT"], "VZ": ["T", "TMUS"], "TSM": ["ASML", "AMAT"], "BABA": ["AMZN", "JD"]};
+const SECTOR={"NVO": "Healthcare", "GLOB": "Technology", "MELI": "E-Commerce", "LULU": "Consumer", "ADBE": "Technology", "V": "Financials", "NU": "Fintech", "SPOT": "Media", "MA": "Financials", "UNH": "Healthcare", "XP": "Financials", "NKE": "Consumer", "META": "Technology", "SAN": "Banking", "GOOG": "Technology", "VIST": "Energy", "BRK-B": "Financials", "CPRT": "Industrials", "PPG": "Materials", "MSFT": "Technology", "INFY": "Technology", "DIS": "Media", "PAM": "Utilities", "TSLA": "Automotive", "AXP": "Financials", "OXY": "Energy", "PYPL": "Fintech", "PEP": "Consumer", "GPRK": "Materials", "PAGS": "Fintech", "KO": "Consumer", "AMZN": "E-Commerce", "UGP": "Energy", "COST": "Retail", "AAPL": "Technology", "NVDA": "Semiconductors", "JNJ": "Healthcare", "MCD": "Consumer", "AVGO": "Semiconductors", "CAT": "Industrials", "LLY": "Healthcare", "AMD": "Semiconductors", "POOL": "Consumer", "GT": "Automotive", "WMT": "Retail", "VZ": "Telecom", "TSM": "Semiconductors", "BABA": "E-Commerce"};
+const ALL_SYMS="NVO,GLOB,MELI,LULU,ADBE,V,NU,SPOT,MA,UNH,XP,NKE,META,SAN,GOOG,VIST,BRK-B,CPRT,PPG,MSFT,INFY,DIS,PAM,TSLA,AXP,OXY,PYPL,PEP,GPRK,PAGS,KO,AMZN,UGP,COST,AAPL,NVDA,JNJ,MCD,AVGO,CAT,LLY,AMD,POOL,GT,WMT,VZ,TSM,BABA,AZN,ACN,UAA,CRM,NFLX,CVS,CI,SNAP,BBVA,ITUB,YPF,PBR,BAC,JPM,KAR,WSC,SHW,RPM,WIT,CMCSA,TGS,GM,RIVN,CVX,COP,SQ,MDLZ,NEM,GOLD,PM,TGT,ABT,MDT,CMG,YUM,QCOM,DE,ETN,ABBV,INTC,SWK,TREX,F,MGA,T,TMUS,ASML,AMAT,JD";
+const MAIN_SYMS="NVO,GLOB,MELI,LULU,ADBE,V,NU,SPOT,MA,UNH,XP,NKE,META,SAN,GOOG,VIST,BRK-B,CPRT,PPG,MSFT,INFY,DIS,PAM,TSLA,AXP,OXY,PYPL,PEP,GPRK,PAGS,KO,AMZN,UGP,COST,AAPL,NVDA,JNJ,MCD,AVGO,CAT,LLY,AMD,POOL,GT,WMT,VZ,TSM,BABA";
+
+let D={},fv={},fil='all',busy=false;
+try{D=JSON.parse(localStorage.getItem('ml_d')||'{}');}catch{}
+try{fv=JSON.parse(localStorage.getItem('ml_fv')||'{}');}catch{}
+
+async function api(type,symbols){
+  const r=await fetch(`/api/quote?type=${type}&symbols=${symbols}`);
+  if(!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+async function refresh(){
+  if(busy)return;
+  busy=true;
+  const btn=document.getElementById('RBTN'),pf=document.getElementById('PF'),dot=document.getElementById('DOT');
+  btn.classList.add('on');dot.className='dot';pf.style.width='10%';
+  try{
+    const quotes=await api('quotes',ALL_SYMS);
+    pf.style.width='50%';
+    if(Array.isArray(quotes)){
+      quotes.forEach(q=>{
+        if(q.symbol&&q.price){
+          D[q.symbol]={ticker:q.symbol,name:q.name||q.symbol,price:q.price,chg:q.change||0,chgPct:q.changesPercentage||0,pe:q.pe||null,eps:q.eps||null,target:null,beta:null,fetchedAt:new Date().toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+        }
+      });
+    }
+    TICKERS.forEach(t=>{if(D[t])renderCard(t);});
+    applyFilter();pf.style.width='60%';
+
+    const[metrics,targets]=await Promise.all([api('metrics',MAIN_SYMS),api('targets',MAIN_SYMS)]);
+    pf.style.width='90%';
+
+    if(Array.isArray(metrics))metrics.forEach(m=>{if(D[m.symbol])Object.assign(D[m.symbol],{beta:m.betaTTM||null,evToFcf:m.evToFreeCashFlowTTM||null,debtToEquity:m.debtToEquityTTM||null,currentRatio:m.currentRatioTTM||null,revenueGrowth:m.revenueGrowthTTM||null,epsGrowth:m.netIncomeGrowthTTM||null,fcfPerShare:m.freeCashFlowPerShareTTM||null,divYield:m.dividendYieldTTM||null});});
+    if(Array.isArray(targets))targets.forEach(t=>{if(D[t.symbol])D[t.symbol].target=t.targetConsensus||t.targetMean||null;});
+
+    try{localStorage.setItem('ml_d',JSON.stringify(D));}catch{}
+    TICKERS.forEach(t=>{if(D[t])renderCard(t);});
+    document.getElementById('UTIME').textContent=new Date().toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    dot.className='dot live';
+  }catch(e){
+    console.error(e);
+    document.getElementById('UTIME').textContent='Error — reintentá';
+  }
+  btn.classList.remove('on');setTimeout(()=>pf.style.width='0',600);applyFilter();busy=false;
+}
+
+const fmt=n=>(n==null||isNaN(+n))?'—':(+n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtP=m=>m==null?'—':(m>=0?'+':'')+m.toFixed(1)+'%';
+const mc=m=>m==null?'vneu':m>=20?'vpos':m>=0?'vneu':'vneg';
+const mds=(f,p)=>(!f||!p)?null:(f-p)/p*100;
+const ckI=v=>v===null||v===undefined?['cn','—']:v?['cp','✓']:['cf','✗'];
+
+function buildSkeleton(){
+  const g=document.getElementById('GRID');g.innerHTML='';
+  TICKERS.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='card vis';el.id='C_'+t;el.dataset.signal='nd';
+    el.innerHTML=`<div class="vig"></div><div class="ci"><div class="ctop"><div class="eyebrow">${SECTOR[t]||'—'}</div><div class="betap">β —</div></div><div class="cticker">${t}</div><div class="sk" style="width:140px;height:13px;margin:6px 0 14px"></div><div class="sk" style="width:90px;height:28px;margin-bottom:6px"></div><div class="sk" style="width:60px;height:10px;margin-bottom:18px"></div><div class="slbl">VALUACIÓN</div><div class="vg">${['DCF','MÚLTIPLOS','CONSENSO'].map(l=>`<div class="vc"><div class="vl">${l}</div><div class="sk" style="width:70px;height:20px;margin-bottom:5px"></div><div class="sk" style="width:45px;height:10px"></div></div>`).join('')}</div></div>`;
+    g.appendChild(el);
+  });applyFilter();
+}
+
+function renderCard(t){
+  const el=document.getElementById('C_'+t);if(!el)return;
+  const d=D[t];if(!d)return;
+  const price=d.price||0,fvU=fv[t]||null;
+  const multFV=(d.pe&&d.eps&&d.pe>0&&d.eps>0)?d.pe*d.eps:null;
+  const conFV=d.target||null,dcfFV=fvU;
+  const dm=mds(dcfFV,price),mm=mds(multFV,price),cm=mds(conFV,price);
+  const pri=dm??cm;
+  const sig=pri==null?'nd':pri>=20?'buy':pri>=0?'hold':'sell';
+  el.dataset.signal=sig;
+  const [bc,bt]={buy:['b-buy','COMPRAR'],hold:['b-hold','MANTENER'],sell:['b-sell','VENDER'],nd:['b-nd','S/D']}[sig];
+  const pct=d.chgPct||0,beta=d.beta!=null?(+d.beta).toFixed(2):'—';
+  const checks=[
+    [dcfFV?price<dcfFV:(conFV?price<conFV:null),'PRECIO DESCUENTO'],
+    [d.pe?d.pe>0&&d.pe<30:null,'PER ADECUADO'],
+    [d.evToFcf?d.evToFcf>0&&d.evToFcf<20:null,'EV/FCF < 20'],
+    [d.revenueGrowth!=null?d.revenueGrowth>0:null,'CRECE REVENUE'],
+    [d.epsGrowth!=null?d.epsGrowth>0:null,'CRECE EPS'],
+    [d.fcfPerShare!=null?d.fcfPerShare>0:null,'FCF X ACCIÓN +'],
+    [d.debtToEquity!=null?d.debtToEquity<4:null,'DEUDA/CAP < 4'],
+    [d.currentRatio!=null?d.currentRatio>=1:null,'LIQUIDEZ > 1'],
+    [d.divYield!=null?d.divYield>0:null,'PAGA DIVIDENDOS'],
+  ];
+  const pRows=(PEERS[t]||[]).slice(0,3).map(p=>{const pd=D[p];if(!pd)return'';const pm=mds(pd.target,pd.price);return`<tr><td class="ptk">${p}</td><td style="font-size:9.5px;color:var(--gl)">${(pd.name||'').substring(0,16)}</td><td>$${fmt(pd.price)}</td><td>${pd.target?'$'+fmt(pd.target):'—'}</td><td class="${mc(pm)}">${fmtP(pm)}</td></tr>`;}).join('');
+  el.innerHTML=`<div class="vig"></div><div class="ci">
+    <div class="ctop"><div class="eyebrow">${d.sector||SECTOR[t]||'—'}</div><div class="betap">β ${beta}</div></div>
+    <div class="cticker">${t}</div><div class="cname">${d.name}</div>
+    <div class="prow"><div><div class="cprice">$${fmt(price)}</div><div class="cchg ${pct>=0?'up':'dn'}">${pct>=0?'+':''}${pct.toFixed(2)}% hoy</div></div><div class="badge ${bc}">${bt}</div></div>
+    <div class="slbl">VALUACIÓN</div>
+    <div class="vg">
+      <div class="vc"><div class="vl">FAIR VALUE DCF</div><input class="fv-in" id="FV_${t}" value="${fvU?'$'+fmt(fvU):''}" placeholder="$ ingresar" onchange="onFV('${t}',this.value)" onfocus="this.value=this.value.replace('$','').replace(/,/g,'')" onblur="onFVBlur('${t}',this)"><div class="${mc(dm)} vm">${fmtP(dm)}</div><div class="fv-hint">✎ click para editar</div></div>
+      <div class="vc"><div class="vl">PRECIO OBJ. MÚLTIPLOS</div><div class="vp">${multFV?'$'+fmt(multFV):'—'}</div><div class="${mc(mm)} vm">${fmtP(mm)}</div><div class="vsub">PE × EPS</div></div>
+      <div class="vc"><div class="vl">CONSENSO ANALISTAS</div><div class="vp">${conFV?'$'+fmt(conFV):'—'}</div><div class="${mc(cm)} vm">${fmtP(cm)}</div><div class="vsub">Media de analistas</div></div>
+    </div>
+    <div class="slbl">PEERS</div>
+    ${pRows?`<table class="pt"><thead><tr><th>TICKER</th><th>EMPRESA</th><th>PRECIO</th><th>CONSENSO</th><th>MdS</th></tr></thead><tbody>${pRows}</tbody></table>`:'<div style="font-size:8px;color:var(--hair);margin-bottom:16px">Sin datos de peers aún</div>'}
+    <div class="slbl">CHECKLIST DE CALIDAD</div>
+    <div class="ckl">${checks.map(([ok,lbl])=>{const[c,i]=ckI(ok);return`<div class="cki"><div class="ico ${c}">${i}</div><div class="cktxt">${lbl}</div></div>`;}).join('')}</div>
+    <div style="margin-top:9px;font-size:6.5px;color:var(--hair);text-align:right">${d.fetchedAt||''}</div>
+  </div>`;
+}
+
+function onFV(t,val){const n=parseFloat(val.replace(/[$,]/g,''));if(!isNaN(n)&&n>0){fv[t]=n;try{localStorage.setItem('ml_fv',JSON.stringify(fv));}catch{}renderCard(t);applyFilter();}}
+function onFVBlur(t,inp){const n=parseFloat(inp.value.replace(/[$,]/g,''));inp.value=(!isNaN(n)&&n>0)?'$'+fmt(n):'';}
+function filt(btn){document.querySelectorAll('.fc').forEach(b=>b.classList.remove('on'));btn.classList.add('on');fil=btn.dataset.f;applyFilter();}
+function applyFilter(){let v=0;document.querySelectorAll('.card').forEach(c=>{const s=fil==='all'||c.dataset.signal===fil;c.classList.toggle('vis',s);if(s)v++;});document.getElementById('FCNT').textContent=v+' ticker'+(v!==1?'s':'');}
+
+buildSkeleton();
+let hc=false;
+TICKERS.forEach(t=>{if(D[t]){renderCard(t);hc=true;}});
+if(hc){applyFilter();document.getElementById('DOT').className='dot live';const last=Object.values(D).find(d=>d.fetchedAt)?.fetchedAt;if(last)document.getElementById('UTIME').textContent='Cache: '+last;}
+refresh();
+setInterval(refresh,10*60*1000);
+</script>
+</body>
+</html>
